@@ -21,7 +21,7 @@ class Ball(GameObject):
     def __init__(self, canvas, x, y):
         self.radius = 10
         self.direction = [1, -1]
-        self.speed = 3.5  # Reduced from 5 to 3.5
+        self.speed = 6  # Increased speed for faster gameplay
         self.speed_multiplier = 1.0
         item = canvas.create_oval(x-self.radius, y-self.radius,
                                   x+self.radius, y+self.radius,
@@ -134,7 +134,7 @@ class Brick(GameObject):
 class PowerUp(GameObject):
     def __init__(self, canvas, x, y, power_type):
         self.power_type = power_type
-        self.speed = 2
+        self.speed = 3  # Increased from 2 to 3
         colors = {
             'expand': '#51CF66',
             'shrink': '#FF6B6B',
@@ -205,8 +205,9 @@ class Game(tk.Frame):
         self.level_hud = None
         self.setup_game()
         self.canvas.focus_set()
-        self.canvas.bind('<Left>', lambda _: self.paddle.move(-15))
-        self.canvas.bind('<Right>', lambda _: self.paddle.move(15))
+        self.canvas.bind('<Left>', lambda _: self.paddle.move(-20))
+        self.canvas.bind('<Right>', lambda _: self.paddle.move(20))
+        self.canvas.bind('<Motion>', self.move_paddle_mouse)
 
     def setup_level(self):
         # Clear existing bricks
@@ -259,6 +260,17 @@ class Game(tk.Frame):
             self.canvas.itemconfig(self.hud, text=lives_text)
             self.canvas.itemconfig(self.score_hud, text=score_text)
             self.canvas.itemconfig(self.level_hud, text=level_text)
+
+    def move_paddle_mouse(self, event):
+        # Get mouse x position
+        mouse_x = event.x
+        # Get current paddle position
+        coords = self.paddle.get_position()
+        current_center = (coords[0] + coords[2]) / 2
+        # Calculate offset needed
+        offset = mouse_x - current_center
+        # Move paddle to follow mouse
+        self.paddle.move(offset)
 
     def create_powerup(self, x, y):
         if random.random() < 0.4:  # Increased from 30% to 40%
@@ -333,7 +345,7 @@ class Game(tk.Frame):
                 self.after(1000, self.setup_game)
         else:
             self.ball.update()
-            self.after(50, self.game_loop)
+            self.after(30, self.game_loop)  # Reduced from 50ms to 30ms for faster frame rate
 
     def next_level(self):
         self.setup_level()
